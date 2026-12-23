@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Bingo musical de Navidad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--red:#b5122b;--deep:#7d0a1c;--pink:#ffd9dc;--gold:#ffd447;--ink:#2b060d;--paper:#fff;--t:Shrikhand,"Cooper Black",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff;font:16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.1;margin:0}
+h2{font-size:32px}h3{font-size:21px}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--pink);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover{filter:brightness(1.06)}button:disabled{opacity:.45;cursor:default}
+.gold{background:var(--gold);font-weight:800}.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input[type=text],input[type=number],select{min-height:44px;padding:8px 12px;border:2px solid #d9a7ae;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wrap{max-width:1240px;margin:auto;padding:24px max(16px,3vw)}
+.paper{background:var(--paper);color:var(--ink);border-radius:20px;padding:22px}
+.paper :focus-visible{outline-color:var(--red)}
+.small{font-size:14px}[hidden]{display:none!important}
+header{background:var(--deep)}header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding-block:14px}
+header h1{font-size:27px;margin-right:auto}
+nav{display:flex;gap:6px}nav button{background:transparent;color:#fff}nav [aria-current=true]{background:#fff;color:var(--red)}
+.note{background:var(--gold);color:var(--ink);padding:14px 18px;border-radius:14px;margin-bottom:18px}
+.ball{--p:0;position:relative;width:min(100%,360px);aspect-ratio:1;margin:46px auto 0}
+.ball::before{content:"";position:absolute;left:50%;top:-34px;width:58px;height:44px;margin-left:-29px;border-radius:9px 9px 0 0;background:linear-gradient(90deg,#b98a12,#ffe58a 40%,#c9981c)}
+.ball::after{content:"";position:absolute;left:50%;top:-54px;width:26px;height:26px;margin-left:-13px;border:5px solid #ffe08a;border-radius:50%;z-index:-1}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#4f0511 0)}
+.disc{position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 20deg,#fff0,#fff3 8%,#fff0 17%,#fff0 50%,#fff2 58%,#fff0 67%),repeating-radial-gradient(circle,#1d0a0e 0 3px,#33161c 4px 5px)}
+.spin .disc{animation:s 5s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+.lab{position:absolute;inset:29%;border-radius:50%;background:var(--pink);color:var(--ink);display:grid;place-content:center;text-align:center;line-height:1.05}
+.lab b{font:400 clamp(38px,6vw,58px)/1 var(--t);color:var(--red)}
+@media(prefers-reduced-motion:reduce){.spin .disc{animation:none}}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}
+.vid{aspect-ratio:16/9;min-height:210px;width:100%;background:#1d0a0e;border-radius:14px;overflow:hidden;display:grid;place-items:center;text-align:center;color:#fff}
+.vid iframe{width:100%;height:100%;border:0}
+.now{min-height:84px;padding:14px 0}.now h2{overflow-wrap:break-word}
+.main{padding:14px 34px;font-size:20px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:32px}
+ol.hist{list-style:none;margin:14px 0 0;padding:0;columns:2;column-gap:24px}ol.hist li{break-inside:avoid;padding:6px 0;border-bottom:1px solid #f0d5d8;display:flex;gap:10px}ol.hist b{color:var(--red);min-width:26px}
+.opt{display:grid;gap:4px;font-weight:600}.opt span{font-weight:400}
+.setup{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
+.form{display:grid;gap:14px}
+.est{background:var(--pink);border-radius:12px;padding:12px 14px}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:20px}
+.song{display:grid;grid-template-columns:22px minmax(0,1fr) 84px auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f0d5d8}
+.song small{display:block;color:#7b4a52}.song input[type=number]{padding:6px 8px}.song button{padding:6px 14px}
+.chk{display:grid;gap:5px;margin-top:14px}.chk div{background:#f7e6e8;border-radius:8px;padding:6px;font-size:13px;line-height:1.2;min-height:52px;display:grid;place-content:center;text-align:center}
+.chk .hit{background:var(--red);color:#fff;font-weight:600}.chk .line{background:var(--gold);color:var(--ink)}
+.verd{font:400 24px/1.15 var(--t);margin-top:14px}
+#prev{display:grid;gap:18px;justify-items:center;background:var(--deep);border-radius:20px;padding:20px;max-height:86vh;overflow:auto}
+#prev .sheet{zoom:var(--z,.7);box-shadow:0 8px 30px #0006}
+.sheet{width:210mm;height:296.5mm;background:#fff;color:#2b060d;display:grid;overflow:hidden;flex:none}
+.p1{grid-template:1fr/1fr;padding:14mm}.p2{grid-template:repeat(2,1fr)/1fr;padding:9mm;gap:10mm}.p4{grid-template:repeat(2,1fr)/repeat(2,1fr);padding:7mm;gap:7mm}
+.card{border:.7mm solid var(--red);border-radius:4mm;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0}
+.card header{background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:4mm;padding:2.5mm 4mm}
+.card header b{font:400 17pt/1.05 var(--t)}.card header span{font-weight:800;font-size:11pt;white-space:nowrap}
+.lights{height:5mm;display:block;width:100%}
+.grid{display:grid;gap:1.2mm;padding:1mm 3mm 0;min-height:0}
+.cell{border:.35mm solid #d79aa2;border-radius:1.8mm;display:grid;place-content:center;text-align:center;padding:.6mm 1mm;line-height:1.12;overflow:hidden;font-weight:800;font-size:var(--f);min-height:0}
+.cell small{font-weight:400;font-size:.76em;display:block;margin-top:.4mm}
+.foot{display:flex;justify-content:space-between;gap:4mm;padding:2mm 4mm 2.4mm;font-size:8.5pt}.foot i{flex:1;border-bottom:.3mm solid #2b060d;font-style:normal}
+.p1 .card header b{font-size:28pt}.p1 .lights{height:8mm}.p4 .card header b{font-size:12.5pt}.p4 .card header span{font-size:8.5pt}.p4 .lights{height:3.6mm}.p4 .foot{font-size:7.5pt}
+.ink .card,.ink .cell{border-color:#000}.ink .card header{background:#fff;color:#000;border-bottom:.35mm solid #000}.ink .lights{display:none}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}body>*:not(main){display:none!important}main>*:not(#cards),#cards>*:not(.setup),.setup>*:not(#prev){display:none!important}
+.wrap,#prev,.setup{display:block!important;padding:0!important;margin:0!important;max-width:none!important;max-height:none!important;overflow:visible!important;background:none!important;border-radius:0!important}
+#prev .sheet{zoom:1!important;box-shadow:none;break-after:page;break-inside:avoid}#prev .sheet:last-child{break-after:auto}.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#proj{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center;padding:7vh 5vw 5vh}
+#proj .ball{width:min(40vw,68vh)}#proj h1{font-size:clamp(34px,5.4vw,92px)}#proj .lab b{font-size:clamp(40px,8vw,130px)}
+#proj .art{font-size:clamp(18px,2vw,34px);margin-top:14px}#proj .last{margin-top:5vh;font-size:clamp(16px,1.5vw,26px)}
+@media(max-width:820px){.stage,.two,.setup,.lists,#proj{grid-template-columns:minmax(0,1fr)}ol.hist{columns:1}#prev{--z:.42}.ball{max-width:280px}nav button{padding:8px 13px}.song{grid-template-columns:22px minmax(0,1fr) 66px auto}}
+</style></head><body>
+<header id="top"><div class="wrap"><h1>Bingo musical de Navidad</h1><nav><button data-v="play">Jugar</button><button data-v="cards">Cartones</button><button data-v="songs">Canciones</button></nav></div></header>
+<main>
+<section id="play" class="wrap" hidden>
+  <div id="warn" class="note" hidden></div>
+  <div class="stage">
+    <div><div class="ball" id="ball"><div class="ring"></div><div class="disc"></div><div class="lab"><b id="cnt"></b><span id="cntl" class="small"></span></div></div></div>
+    <div>
+      <div class="vid"><div id="yt"><p style="padding:20px">El vídeo aparecerá aquí</p></div></div>
+      <div class="now" aria-live="polite"><h2 id="nt"></h2><p id="na"></p></div>
+      <div class="row"><button class="gold main" id="next">Sacar canción</button><button id="pause" disabled>Pausar</button><button id="again" disabled>Repetir trozo</button><button id="rev" disabled>Desvelar título</button></div>
+      <div class="row" style="margin-top:14px"><label class="row"><input type="checkbox" id="auto"> Pasar sola a la siguiente</label><button class="ghost" id="open">Abrir pantalla para proyectar</button></div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="paper"><div class="row"><h3 id="ht">Han salido</h3><span style="flex:1"></span><button class="small" id="undo">Deshacer última</button><button class="small" id="reset">Nueva partida</button></div><ol class="hist" id="hist"></ol></div>
+    <div class="paper"><h3>¿Han cantado línea o bingo?</h3><p class="small">Escribe el número del cartón y se comprueba con lo que ha salido.</p>
+      <form class="row" id="cf" style="margin-top:12px;flex-wrap:nowrap"><input type="number" id="cn" min="1" placeholder="Nº de cartón" aria-label="Número de cartón"><button class="gold" style="flex:none">Comprobar</button></form><div id="cr" aria-live="polite"></div></div>
+  </div>
+</section>
+<section id="cards" class="wrap" hidden><div class="setup">
+  <div class="paper form"><h2>Cartones</h2>
+    <label class="opt">Título del cartón<input type="text" id="c-title" maxlength="40"></label>
+    <label class="opt">Cuántos cartones<input type="number" id="c-n" min="1" max="300"></label>
+    <label class="opt">Casillas<select id="c-size"><option value="3x3">3 × 3 (9, rápido)</option><option value="3x4">3 filas × 4 (12)</option><option value="4x4">4 × 4 (16)</option><option value="5x5">5 × 5 (25, largo)</option></select></label>
+    <label class="opt">Cartones por folio A4<select id="c-per"><option>1</option><option>2</option><option>4</option></select></label>
+    <label class="opt">Canciones trampa<select id="c-trap"><option value="0">Ninguna</option><option value="4">En 1 de cada 4 cartones</option><option value="1">En todos los cartones</option></select><span class="small">Una canción que nunca sonará. Ese cartón puede cantar línea, pero no bingo.</span></label>
+    <label class="row"><input type="checkbox" id="c-ink"> Ahorrar tinta (blanco y negro)</label>
+    <button class="gold" id="gen">Generar cartones nuevos</button><button id="print">Imprimir o guardar en PDF</button>
+    <p class="est small" id="est"></p>
+    <div class="row"><button class="ghost small" id="exp">Guardar copia</button><button class="ghost small" id="imp">Cargar copia</button><input type="file" id="impf" accept=".json" hidden></div>
+    <p class="small">Los cartones se quedan guardados en este navegador. Haz una copia si vas a jugar en otro ordenador.</p>
+  </div><div id="prev"></div>
+</div></section>
+<section id="songs" class="wrap" hidden><div class="paper">
+  <div class="row"><h2 id="sc"></h2><span style="flex:1"></span><button data-p="40">Las 40 más conocidas</button><button data-p="all">Todas</button><button data-p="es">Solo español</button><button data-p="en">Solo inglés</button><button data-p="none">Ninguna</button></div>
+  <p style="margin-top:8px">Las marcadas entran en el bombo y en los cartones. Si cambias la selección, genera cartones nuevos.</p>
+  <div class="row" style="margin-top:14px"><label class="row">Segundos que suena cada canción <input type="number" id="frag" min="40" max="120" style="width:90px"></label><input type="text" id="q" placeholder="Buscar canción o artista" style="max-width:280px" aria-label="Buscar"></div>
+  <div class="vid" id="tv" style="max-width:380px;margin-top:14px" hidden><div id="yt2"></div></div>
+  <div class="lists"><div><h3>En español</h3><div id="les"></div></div><div><h3>En inglés</h3><div id="len"></div></div></div>
+  <form id="add" style="margin-top:26px"><h3>Añadir otra canción</h3><div class="row" style="margin-top:10px"><input type="text" id="a-t" placeholder="Título" required style="flex:2 1 180px"><input type="text" id="a-a" placeholder="Artista" style="flex:1 1 140px"><input type="text" id="a-u" placeholder="Enlace de YouTube" required style="flex:2 1 200px"><select id="a-l" style="flex:0 1 130px" aria-label="Idioma"><option value="es">Español</option><option value="en">Inglés</option></select><button class="gold">Añadir</button></div><p id="a-m" class="small" aria-live="polite"></p></form>
+</div></section>
+</main>
+<section id="proj" hidden><div class="ball" id="pb"><div class="ring"></div><div class="disc"></div><div class="lab"><b id="pc"></b><span id="pl"></span></div></div><div><h1 id="pt"></h1><p class="art" id="pa"></p><p class="last" id="ph"></p></div></section>
+<script>
+{
+const ES=`Campana sobre campana|Villancico|IhO3Y1unYGE,fSfh8h3QJNk|168|10|*
+Los peces en el río|Villancico|goZ6wIKE58Q,yfpBMrJZt1Q|133|8|*
+Hacia Belén va una burra|Villancico|8skbiED7Bqk,5wYpiSDRnqg|180|8|*
+El tamborilero|Raphael|sIjRW60Fqyc|182|8|*
+Noche de paz|Villancico|hxgVn22M2GE,C0YImrwIypo|202|10|*
+Feliz Navidad|José Feliciano|N8NcQzMQN_U|184|8|*
+Arre, borriquito|Villancico|G6I4nn5PuH4,eI6g5xyU76k|161|8|*
+La Marimorena|Villancico|Pdy97l_PPqY,EUyMJrd911w|127|5|*
+Ay del chiquirritín|Villancico|A5h1oLEVAuk,DyUo4gh-VwQ|158|8|*
+Ya vienen los Reyes|Villancico|Ak2e1hHrShE|254|10|*
+Fum, fum, fum|Villancico|dTZoB4fzupw|102|5|*
+Pastores, venid|Villancico|kTa4a6Nn_pg,qpFAThWILuA|151|8|*
+A Belén, pastores|Villancico|ul53OsRCypc|142|8|*
+Dime, Niño, de quién eres|Villancico|41FPVnXu6SE,Oz_hMhDF-h4|171|8|*
+Mi burrito sabanero|Villancico|lJawRaON8h0|192|10|*
+Una pandereta suena|Villancico|S6TuD4S-gU8|316|10|*
+Alegría, alegría, alegría|Villancico|8tiaNtkfC94,GeIrYAamTt4|117|5|*
+Blanca Navidad|Raphael|eag84XRM1Bo,Et5jUBIZa2A|202|15|*
+Un año más|Mecano|vcZHg-7d8xo,D5x_amnDUrY|270|15|*
+Rodolfo el reno|Villancico|tdKbztPUQXM,bl7p0PiNQuY|167|8|*
+Santa Claus llegó a la ciudad|Luis Miguel|ObIH2jBhK6w,y--2mRZGBwY|126|10|
+Madre, en la puerta hay un niño|Villancico|ZAsqkg8Svl4|196|10|
+Ya viene la vieja|Villancico|mMKnLLZ3FJ8|193|10|
+Gatatumba|Villancico|SQI1FE-Fb3c|56|0|
+En el portal de Belén|Villancico|jW1r8UcdHtI|124|5|
+A la nanita nana|Villancico|ip97BZkgaxI|148|10|
+Vamos a Belén|Villancico|fDD9xMokwio|151|8|
+Cascabel|Villancico|cw0kpDroKcc|121|5|
+Antón tiruriru|Villancico|hvFgLesxdTg|174|10|
+Tutaina|Villancico|WI2-bvd0mxM|127|8|
+Ven a cantar|Villancico|5ipkAxRm_Pw|220|10|
+Dulce Jesús mío|Villancico|zXJm3uAvruY|163|10|`;
+const EN=`All I Want for Christmas Is You|Mariah Carey|yXQViqx6GMY,aAkMkVFwAoo|235|45|*
+Last Christmas|Wham!|E8gmARGvPlI|278|20|*
+Jingle Bell Rock|Bobby Helms|ZnDmmiiFSUU|146|5|*
+Rockin' Around the Christmas Tree|Brenda Lee|TFsZy9t-qDc,1qYz7rfgLWE|129|5|*
+It's the Most Wonderful Time of the Year|Andy Williams|AN_R4pR1hck,cbZTfrhcamA|154|5|*
+White Christmas|Bing Crosby|v5ryZdpEHqM|203|15|
+Let It Snow!|Dean Martin|Rnil5LyK_B0|116|5|*
+Jingle Bells|Frank Sinatra|hLf0-lro8X8|125|5|*
+Santa Claus Is Coming to Town|Michael Bublé|SnA52s7qceM,76WFkKp8Tjs|106|5|*
+It's Beginning to Look a Lot Like Christmas|Michael Bublé|QJ5DOWPGxwg,0bhsXykXxfg|207|10|*
+Happy Xmas (War Is Over)|John Lennon|flA5ndOyZbI,yN4Uu0OlmTg|216|8|*
+Do They Know It's Christmas?|Band Aid|bmj7KlIut1w,RH-xd5bPKTA|257|25|*
+Wonderful Christmastime|Paul McCartney|94Ye-3C1FC8|226|15|*
+Driving Home for Christmas|Chris Rea|DDt3u2Ev1cI|242|35|*
+Santa Tell Me|Ariana Grande|nlR0MkrRklg|340|25|*
+Underneath the Tree|Kelly Clarkson|YfF10ow4YEo,ks4xy_HVD9I|231|15|
+Joy to the World|Pentatonix|-Xo64Q2ucQ8|194|10|
+We Wish You a Merry Christmas|Bing Crosby|J1YV19-Hqa4|113|0|*
+Deck the Halls|Nat King Cole|kORRidv-p0Y|69|0|
+Rudolph the Red-Nosed Reindeer|Gene Autry|44bL90HP0Ys,M47xvJE6GAg|188|15|
+Frosty the Snowman|Jimmy Durante|GQGKoOoi1_o|184|10|
+Have Yourself a Merry Little Christmas|Frank Sinatra|-tJtsKngXJU|216|15|
+The Christmas Song|Nat King Cole|wKhRnZZ0cJI|210|15|
+Blue Christmas|Elvis Presley|WwdI-gbm5kE|156|10|
+Winter Wonderland|Johnny Mathis|UUfP3gpt_EY,GP5_dJUd3BY|197|15|
+Little Drummer Boy|Pentatonix|qJ_MGWio-vc|254|15|
+Carol of the Bells|Pentatonix|WSUFzC6_fp8|251|15|*
+O Holy Night|Josh Groban|hJw-ey1DPRA|289|20|
+Merry Christmas Everyone|Shakin' Stevens|ZeyHl1tQeaQ|276|45|
+Fairytale of New York|The Pogues|j9jbdgZidu8|243|85|
+Mistletoe|Justin Bieber|LUjn3RpkcKY|183|15|*
+Snowman|Sia|gset79KMmt0|172|10|
+Step Into Christmas|Elton John|IbRtGMm96F8|245|20|
+I Saw Mommy Kissing Santa Claus|Jackson 5|O89sPooBhyE|179|10|
+Baby, It's Cold Outside|Dean Martin|UwY0VjJUzXQ|139|5|*
+A Holly Jolly Christmas|Burl Ives|e_AMTbO50vU|143|5|*
+Merry Christmas|Ed Sheeran y Elton John|Q_yuO8UNGmY|209|20|*
+Run Rudolph Run|Chuck Berry|YiadNVhaGwk|177|8|
+Sleigh Ride|The Ronettes|DkXIJe8CaIc|182|10|
+Hallelujah|Pentatonix|LRP8d7hhpoQ|305|10|
+Here Comes Santa Claus|Gene Autry|E_hcT51Fo-8|154|5|
+Happy New Year|ABBA|3Uo0JAUWijM|269|25|
+O Come All Ye Faithful|Nat King Cole|9UwpVfZ_LPY|162|10|
+Little Saint Nick|The Beach Boys|xp9rK8FmYog|136|5|
+Twelve Days of Christmas|Bing Crosby|9QPQI5QUs74|204|10|
+You're a Mean One, Mr. Grinch|Thurl Ravenscroft|cGSneujgGT8|176|5|
+Silver Bells|Dean Martin|lylWDAo9hFw|144|10|
+Merry Christmas, Happy Holidays|*NSYNC|wKj92352UAE|278|40|`;
+const parse=(s,l)=>s.split('\n').map(r=>{const [t,a,v,d,s,top]=r.split('|');v.split(',');return{id:v.split(',')[0],v:v.split(','),t,a,l,d:+d,s:+s,top:!!top}});
+const BASE=[...parse(ES,'es'),...parse(EN,'en')];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const mix=(a,r=rnd)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='bingo-navidad-1',LOCAL=location.protocol==='file:';
+
+if(location.hash==='#pantalla'){projector()}else host();
+
+function projector(){
+  $('top').hidden=true;document.querySelector('main').hidden=true;$('proj').hidden=false;document.title='Pantalla del bingo';
+  const draw=d=>{$('pb').style.setProperty('--p',d.p);$('pb').classList.toggle('spin',d.on);$('pc').textContent=d.c;$('pl').textContent=d.l;$('pt').textContent=d.t;$('pa').textContent=d.a;$('ph').textContent=d.h};
+  draw({p:0,c:'♪',l:'',t:'Bingo musical de Navidad',a:'Preparad los cartones',h:'',on:false});
+  addEventListener('message',e=>{if(e.source===window.opener&&e.data&&e.data.bingo)draw(e.data.bingo)});
+  const hi=()=>{try{window.opener&&window.opener.postMessage('bingo-hola','*')}catch(e){}};hi();setInterval(hi,2000);
+}
+
+function host(){
+let S={sel:BASE.filter(s=>s.top).map(s=>s.id),custom:[],starts:{},frag:45,cfg:{title:'Bingo musical de Navidad',n:30,size:'3x4',per:2,trap:0,ink:false},cards:[],pool:[],serie:'',order:[],i:0,rev:false,auto:false};
+const okSong=s=>s&&/^[\w-]{11}$/.test(s.id)&&typeof s.t==='string';
+const adopt=o=>{if(!o||typeof o!=='object'||!Array.isArray(o.cards)||!Array.isArray(o.order))return false;S={...S,...o,cfg:{...S.cfg,...o.cfg}};S.custom=(S.custom||[]).filter(okSong).map(s=>({id:s.id,v:[s.id],t:s.t.slice(0,80),a:String(s.a||'').slice(0,60),l:s.l==='en'?'en':'es',d:+s.d||0,s:+s.s||0}));return true};
+try{adopt(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const all=()=>[...BASE,...S.custom],song=id=>all().find(s=>s.id===id)||{id,v:[id],t:'(canción borrada)',a:'',d:0,s:0};
+const dims=()=>S.cards.length?S.dim:S.cfg.size.split('x').map(Number);
+const drawn=()=>new Set(S.order.slice(0,S.i));
+
+function generate(){
+  const [r,c]=S.cfg.size.split('x').map(Number),k=r*c,ids=S.sel.filter(id=>all().some(s=>s.id===id));
+  if(ids.length<k+4)return alert(`Marca al menos ${k+4} canciones para cartones de ${k} casillas. Ahora hay ${ids.length}.`);
+  const out=all().filter(s=>!ids.includes(s.id)).map(s=>s.id),seen=new Set,cards=[],t=+S.cfg.trap;
+  if(t&&!out.length)return alert('Para usar canciones trampa, deja alguna canción sin marcar en «Canciones»: de ahí salen.');
+  for(let n=0,tries=0;n<S.cfg.n&&tries<9999;tries++){
+    let cs=mix(ids).slice(0,k);
+    if(t&&out.length&&n%t===t-1)cs[rnd(k)]=out[rnd(out.length)];
+    const key=[...cs].sort().join();if(seen.has(key))continue;seen.add(key);cards.push(cs);n++;
+  }
+  S.cards=t>1?mix(cards):cards;S.dim=[r,c];S.pool=ids;S.serie=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join('');
+  restart();
+}
+function restart(){S.order=mix(S.pool);S.i=0;S.rev=false;stop();save();render()}
+const lines=(cs,set)=>{const[r,c]=S.dim,o=[];for(let y=0;y<r;y++){const l=cs.slice(y*c,y*c+c);if(l.every(x=>set.has(x)))o.push(y)}return o};
+function estimate(){
+  if(!S.cards.length)return'';const[r,c]=S.dim,L=[],B=[],N=150;
+  for(let s=0;s<N;s++){const pos={};mix(S.pool).forEach((id,i)=>pos[id]=i+1);let l=1e9,b=1e9;
+    for(const cs of S.cards){let m=0;for(let y=0;y<r;y++){let q=0;for(let x=0;x<c;x++)q=Math.max(q,pos[cs[y*c+x]]||1e9);l=Math.min(l,q);m=Math.max(m,q)}b=Math.min(b,m)}L.push(l);B.push(b)}
+  const med=a=>a.sort((x,y)=>x-y)[N>>1],l=med(L),b=med(B),min=n=>Math.round(n*(S.frag+15)/60);
+  return b>1e8?`Con ${S.pool.length} canciones, la primera línea suele llegar en la canción ${l}. Con trampas en todos los cartones nadie puede cantar bingo: juega solo a líneas.`:`Con ${S.pool.length} canciones y ${S.cards.length} cartones en juego, la primera línea suele llegar en la canción ${l} (unos ${min(l)} min) y el bingo en la ${b} (unos ${min(b)} min).`;
+}
+const bulbs=(()=>{const c=['#ffd447','#b5122b','#f08a96','#1f7a4d'];let s='<path d="M0 2Q200 9 400 2" fill="none" stroke="#7d0a1c"/>';for(let i=0;i<20;i++){const x=10+i*20,y=2+7*(x/400)*(1-x/400)*2;s+=`<ellipse cx="${x}" cy="${(y+5).toFixed(1)}" rx="2.8" ry="4" fill="${c[i%4]}"/>`}return`<svg class="lights" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`})();
+function drawCards(){
+  const c=S.cfg;let per=+c.per;const big=S.dim&&S.dim[1]===5;if(big&&per===4)per=2;
+  const f={1:{3:21,4:17,5:13.5},2:{3:14,4:12,5:9.5},4:{3:9.5,4:7.8,5:6}}[per][S.dim?S.dim[1]:4];
+  const card=(cs,n)=>`<article class="card"><header><b>${esc(c.title)}</b><span>Nº ${n+1}</span></header>${bulbs}<div class="grid" style="grid-template:repeat(${S.dim[0]},minmax(0,1fr))/repeat(${S.dim[1]},minmax(0,1fr));--f:${f}pt">${cs.map(id=>{const s=song(id);return`<div class="cell"><div${/\S{13}/.test(s.t)?' style="font-size:.84em"':''}>${esc(s.t)}${s.a&&s.a!=='Villancico'?`<small>${esc(s.a)}</small>`:''}</div></div>`}).join('')}</div><div class="foot"><span>Nombre</span><i></i><span>Serie ${S.serie}</span></div></article>`;
+  let h='';for(let i=0;i<S.cards.length;i+=per)h+=`<div class="sheet p${per}">${S.cards.slice(i,i+per).map((x,j)=>card(x,i+j)).join('')}</div>`;
+  $('prev').innerHTML=h;$('prev').classList.toggle('ink',c.ink);$('est').textContent=(big&&+c.per===4?'Con 5 × 5 se imprimen 2 por folio para que se lean. ':'')+estimate()+(dirty()?' Has cambiado la lista o las opciones: genera cartones nuevos para aplicarlo.':'');fit();
+}
+const dirty=()=>[...S.sel].sort().join()!==[...S.pool].sort().join()||S.cfg.size!==S.dim.join('x')||S.cfg.n!==S.cards.length;
+const fit=()=>{const w=$('prev').clientWidth-40;if(w>0)$('prev').style.setProperty('--z',Math.min(.9,w/794).toFixed(3))};
+const ro=new ResizeObserver(fit);ro.observe($('prev'));
+
+let P=null,ready=false,cur=null,alt=0,start=0,playing=false,ended=false,el=0,extT=0,apiFail=false,msg='',autoT=0;
+function loadApi(){
+  if(LOCAL)return;window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{rel:0,playsinline:1,origin:location.origin},events:{onReady:()=>{ready=true;tick()},onStateChange:e=>{playing=e.data===1;if(e.data===0)finish();render2()},onError:()=>{const s=song(cur);if(++alt<s.v.length)load();else{msg='Este vídeo no se deja reproducir aquí. Ábrelo en YouTube o cántala tú: la canción cuenta como salida.';ended=true;render2()}}}})};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiFail=true;warn()};document.head.append(s);
+}
+const from=s=>{const v=S.starts[s.id]??s.s;return s.d?Math.max(0,Math.min(v,s.d-S.frag-1)):v};
+function load(){const s=song(cur);start=from(s);el=0;ended=false;P.setVolume(100);P.loadVideoById({videoId:s.v[alt],startSeconds:start})}
+function play(){
+  clearTimeout(autoT);cur=S.order[S.i-1];alt=0;msg='';el=0;ended=false;
+  if(LOCAL){const s=song(cur);window.open(`https://www.youtube.com/watch?v=${s.id}&t=${from(s)}s`,'_blank');extT=Date.now();playing=true}
+  else if(ready)load();else msg='El reproductor de YouTube todavía no ha cargado. Comprueba la conexión y pulsa «Repetir trozo».';
+  render2();
+}
+function finish(){if(ended||!cur)return;ended=true;playing=false;if(!LOCAL&&P)P.pauseVideo();S.rev=true;save();render();if(S.auto&&S.i<S.order.length)autoT=setTimeout(()=>{if(S.auto&&ended)next()},8000)}
+function stop(){clearTimeout(autoT);cur=null;playing=false;ended=false;el=0;msg='';if(ready)try{P.stopVideo()}catch(e){}}
+function next(){if(S.i>=S.order.length)return;S.i++;S.rev=false;$('cr').innerHTML='';save();play();render()}
+function tick(){
+  if(cur&&playing&&!ended){
+    el=LOCAL?(Date.now()-extT)/1000:Math.max(0,P.getCurrentTime()-start);
+    const left=S.frag-el;if(!LOCAL&&left<2)P.setVolume(Math.max(0,left*50));if(left<=0)finish();
+  }
+  render2();
+}
+setInterval(tick,250);
+
+let screenW=null;
+function view(){const s=cur?song(cur):null,left=Math.max(0,Math.ceil(S.frag-el));return{p:cur?Math.min(100,el/S.frag*100):0,on:playing&&!ended,c:!cur?'♪':ended?'✓':left,l:!cur?'':ended?'':'segundos'}}
+function render2(){
+  const v=view(),s=cur?song(cur):null;$('ball').style.setProperty('--p',v.p);$('ball').classList.toggle('spin',v.on);$('cnt').textContent=v.c;$('cntl').textContent=v.l;
+  $('nt').textContent=s?s.t:S.i?`Partida en marcha: ${S.i} de ${S.order.length}`:'Todo listo para empezar';
+  $('na').textContent=msg||(s?`${s.a} · canción ${S.i} de ${S.order.length}${S.rev?' · título a la vista':' · el público aún no ve el título'}`:`${S.order.length} canciones en el bombo. Este panel es para quien presenta: el vídeo enseña el título.`);
+  $('pause').disabled=LOCAL||!cur||ended;$('pause').textContent=playing?'Pausar':'Seguir';$('again').disabled=!S.i;$('rev').disabled=!cur||S.rev;$('next').disabled=S.i>=S.order.length;
+  if(screenW){const prev=S.order.slice(0,S.rev?S.i:Math.max(0,S.i-1)).slice(-6,S.rev?-1:undefined).reverse().map(id=>song(id).t);
+    const d=S.i?{...v,t:S.rev?song(S.order[S.i-1]).t:`Canción ${S.i}`,a:S.rev?song(S.order[S.i-1]).a:'¿La tienes en tu cartón?',h:prev.length?'Antes: '+prev.join(' · '):''}:{...v,t:S.cfg.title,a:'Preparad los cartones',h:''};
+    try{screenW.postMessage({bingo:d},'*')}catch(e){screenW=null}}
+}
+addEventListener('message',e=>{if(e.data==='bingo-hola'){screenW=e.source}});
+function warn(){const w=$('warn');w.hidden=!(LOCAL||apiFail);w.textContent=LOCAL?'Has abierto el archivo directamente y así YouTube no deja reproducir dentro de la página: cada canción se abrirá en otra pestaña. Para que suene aquí, abre «Iniciar bingo.bat» o sube la web a un alojamiento gratuito (está explicado en LEEME.txt).':'No se ha podido cargar YouTube. Comprueba la conexión a internet o si la red lo tiene bloqueado, y recarga la página.'}
+function render(){
+  $('ht').textContent=`Han salido ${S.i} de ${S.order.length}`;
+  $('hist').innerHTML=S.order.slice(0,S.i).map((id,i)=>`<li><b>${i+1}</b><span>${esc(song(id).t)}</span></li>`).reverse().join('')||'<li>Aquí aparecerán las canciones según vayan sonando.</li>';
+  $('undo').disabled=!S.i;$('auto').checked=S.auto;warn();render2();
+}
+function songs(){
+  const q=$('q').value.toLowerCase(),sel=new Set(S.sel),n=all().filter(s=>sel.has(s.id)).length;$('sc').textContent=`${n} de ${all().length} canciones`;
+  const row=s=>`<div class="song"><input type="checkbox" data-id="${s.id}" id="s-${s.id}" ${sel.has(s.id)?'checked':''}><label for="s-${s.id}">${esc(s.t)}<small>${esc(s.a)}</small></label><input type="number" min="0" data-st="${s.id}" value="${S.starts[s.id]??s.s}" aria-label="Segundo de inicio de ${esc(s.t)}" title="Segundo en el que empieza"><button data-try="${s.id}">Oír</button></div>`;
+  for(const l of['es','en'])$('l'+l).innerHTML='<p class="small" style="text-align:right">Empieza en el segundo</p>'+all().filter(s=>s.l===l&&(s.t+' '+s.a).toLowerCase().includes(q)).map(row).join('');
+}
+function show(v){for(const s of['play','cards','songs'])$(s).hidden=s!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));if(v==='cards')drawCards();if(v==='songs')songs();if(v!=='songs')$('yt2').innerHTML='',$('tv').hidden=true;if(v!=='play'&&playing&&!LOCAL)P.pauseVideo()}
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
+
+$('next').onclick=()=>next();
+$('pause').onclick=()=>playing?P.pauseVideo():P.playVideo();
+$('again').onclick=()=>play();
+$('rev').onclick=()=>{S.rev=true;save();render2()};
+$('auto').onchange=e=>{S.auto=e.target.checked;save()};
+$('open').onclick=()=>{screenW=window.open(location.href.split('#')[0]+'#pantalla','pantalla','width=1100,height=700')};
+$('undo').onclick=()=>{S.i--;stop();S.rev=S.i>0;save();render()};
+$('reset').onclick=()=>{if(!S.i||confirm('¿Empezar otra partida? Se vacía la lista de canciones que han salido. Los cartones siguen valiendo.')){$('cr').innerHTML='';restart()}};
+$('cf').onsubmit=e=>{e.preventDefault();const n=+$('cn').value,cs=S.cards[n-1];
+  if(!cs)return $('cr').innerHTML=`<p class="verd">No existe ese cartón. Van del 1 al ${S.cards.length}.</p>`;
+  const set=drawn(),L=lines(cs,set),hit=cs.filter(x=>set.has(x)).length,b=hit===cs.length;
+  $('cr').innerHTML=`<p class="verd">${b?'¡Bingo correcto!':L.length?`${L.length>1?'¡'+L.length+' líneas correctas!':'¡Línea correcta!'} Bingo todavía no.`:'Todavía nada'}</p><p class="small">Cartón ${n}, serie ${S.serie}: ${hit} de ${cs.length} casillas.</p><div class="chk" style="grid-template-columns:repeat(${S.dim[1]},minmax(0,1fr))">${cs.map((id,i)=>`<div class="${set.has(id)?'hit':''} ${L.includes(Math.floor(i/S.dim[1]))?'line':''}">${esc(song(id).t)}</div>`).join('')}</div>`};
+
+const C={title:'c-title',n:'c-n',size:'c-size',per:'c-per',trap:'c-trap'};
+const fill=()=>{for(const k in C)$(C[k]).value=S.cfg[k];$('c-ink').checked=S.cfg.ink;$('frag').value=S.frag};
+for(const k in C)$(C[k]).onchange=e=>{let v=e.target.value;if(k==='n')v=Math.max(1,Math.min(300,Math.round(+v)||30));if(k==='per'||k==='trap')v=+v;S.cfg[k]=v;fill();save();drawCards()};
+$('c-ink').onchange=e=>{S.cfg.ink=e.target.checked;save();drawCards()};
+$('gen').onclick=()=>{if(!S.i||confirm('Se crean cartones nuevos y empieza otra partida. Los cartones que ya hayas impreso dejarán de valer.')){generate();drawCards();$('prev').scrollTop=0}};
+$('print').onclick=()=>{drawCards();print()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`bingo-navidad-serie-${S.serie}.json`;a.click()};
+$('imp').onclick=()=>$('impf').click();
+$('impf').onchange=async e=>{try{if(!adopt(JSON.parse(await e.target.files[0].text())))throw 0;stop();save();fill();render();drawCards()}catch(x){alert('Ese archivo no es una copia de este bingo.')}e.target.value=''};
+
+$('songs').addEventListener('click',e=>{const p=e.target.dataset.p,t=e.target.dataset.try;
+  if(p){S.sel=all().filter(s=>p==='all'||p===s.l||(p==='40'&&s.top)).map(s=>s.id);save();songs()}
+  if(t){const s=song(t),u=from(s);if(LOCAL)window.open(`https://www.youtube.com/watch?v=${t}&t=${u}s`,'_blank');else{if(playing)P.pauseVideo();$('tv').hidden=false;$('yt2').style.cssText='width:100%;height:100%';$('yt2').innerHTML=`<iframe src="https://www.youtube.com/embed/${t}?autoplay=1&start=${u}&end=${u+S.frag}" allow="autoplay;encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="Prueba de ${esc(s.t)}"></iframe>`;$('tv').scrollIntoView({block:'center'})}}});
+$('songs').addEventListener('change',e=>{const d=e.target.dataset;if(d.id){S.sel=e.target.checked?[...S.sel,d.id]:S.sel.filter(x=>x!==d.id);save();$('sc').textContent=`${S.sel.length} de ${all().length} canciones`}if(d.st){S.starts[d.st]=Math.max(0,Math.round(+e.target.value)||0);save()}});
+$('frag').onchange=e=>{S.frag=Math.max(40,Math.min(120,Math.round(+e.target.value)||45));e.target.value=S.frag;save()};
+$('q').oninput=songs;
+$('add').onsubmit=e=>{e.preventDefault();const u=$('a-u').value.trim(),m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([\w-]{11})(?:[?&#]|$)/);
+  if(!m)return $('a-m').textContent='Ese enlace no parece de un vídeo de YouTube.';if(all().some(s=>s.id===m[1]))return $('a-m').textContent='Esa canción ya está en la lista.';
+  S.custom.push({id:m[1],v:[m[1]],t:$('a-t').value.trim(),a:$('a-a').value.trim(),l:$('a-l').value,d:0,s:10});S.sel.push(m[1]);save();e.target.reset();songs();$('a-m').textContent='Añadida y marcada. Pulsa «Oír» para comprobar que YouTube la deja reproducir aquí.'};
+
+if(!S.cards.length)generate();
+fill();render();show('play');loadApi();
+}
+}
+</script></body></html>
