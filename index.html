@@ -151,7 +151,20 @@ Cascabel|Villancico|cw0kpDroKcc|121|5|
 Antón tiruriru|Villancico|hvFgLesxdTg|174|10|
 Tutaina|Villancico|WI2-bvd0mxM|127|8|
 Ven a cantar|Villancico|5ipkAxRm_Pw|220|10|
-Dulce Jesús mío|Villancico|zXJm3uAvruY|163|10|`;
+Dulce Jesús mío|Villancico|zXJm3uAvruY|163|10|
+El arbolito|Villancico|bMWD3_uhtUw|244|10|
+Estrellita de Belén|Villancico|D8NbEjmztk4|160|10|
+Los tres Reyes Magos|Villancico|YwMgt0X6Nz8|136|8|
+Vamos, pastores, vamos|Villancico|QCmjgmGOqko|203|10|
+El trineo|Villancico|SHk-4otmpeY|161|10|
+Villancico yaucano|Villancico|H0XDRY8n130|153|10|
+Zagalillo|Villancico|rdU3mK5NCH4,tR_688hNEYI|135|8|
+Las posadas|Villancico|DMdwwlho39k|220|10|
+Llegó la Navidad|Villancico|FuBAJ2uNWSk|118|5|
+Te deseamos una feliz Navidad|Villancico|pWjjgi7gbxQ|70|0|
+Navidad, dulce Navidad|Villancico|FL3P7zixvuc,WHgtH6_I2KQ|0|10|
+Ven a mi casa esta Navidad|Luis Aguilé|8ZBqLWg4pQg,7FC45vZvo3o|0|10|
+En Navidad|Rosana|aI4ninAogmM,X-0frlBeyUU|0|15|`;
 const EN=`All I Want for Christmas Is You|Mariah Carey|yXQViqx6GMY,aAkMkVFwAoo|235|45|*
 Last Christmas|Wham!|E8gmARGvPlI|278|20|*
 Jingle Bell Rock|Bobby Helms|ZnDmmiiFSUU|146|5|*
@@ -199,7 +212,29 @@ Little Saint Nick|The Beach Boys|xp9rK8FmYog|136|5|
 Twelve Days of Christmas|Bing Crosby|9QPQI5QUs74|204|10|
 You're a Mean One, Mr. Grinch|Thurl Ravenscroft|cGSneujgGT8|176|5|
 Silver Bells|Dean Martin|lylWDAo9hFw|144|10|
-Merry Christmas, Happy Holidays|*NSYNC|wKj92352UAE|278|40|`;
+Merry Christmas, Happy Holidays|*NSYNC|wKj92352UAE|278|40|
+A Marshmallow World|Dean Martin|B9g-6Hy4qfI|161|5|
+I've Got My Love to Keep Me Warm|Dean Martin|pF_ee_A4Y-M|169|5|
+I'll Be Home for Christmas|Frank Sinatra|Ef-cIXtIZeM|190|15|
+Do You Hear What I Hear?|Whitney Houston|-mXc0xrPt04,3pEp4R8RbMo|179|15|
+Please Come Home for Christmas|Eagles|7Rv3wfwIVBc|177|10|
+This Christmas|Donny Hathaway|PhKVSZsRxQM|250|20|
+You Make It Feel Like Christmas|Gwen Stefani|3ZT9_H4-hbM|183|10|
+That's Christmas to Me|Pentatonix|pFjdfjrtf1Q|205|10|
+Where Are You Christmas?|Faith Hill|P1qXL1cEgi4|247|15|
+Cozy Little Christmas|Katy Perry|sg8Gk1iXEIs|186|10|
+Christmas Tree Farm|Taylor Swift|mN3rDTAdM2o|225|25|
+Like It's Christmas|Jonas Brothers|tIyE3IrC7r0|202|10|
+Christmas (Baby Please Come Home)|Mariah Carey|9hCj-3aIoMI|153|10|
+Christmas All Over Again|Tom Petty|qPoHul8ngNw|254|15|
+Mistletoe and Holly|Frank Sinatra|UtSUTIc8TM4|152|10|
+Mele Kalikimaka|Bing Crosby|FezVApPddqU|181|10|
+Linus and Lucy|Vince Guaraldi Trio|x6zypc_LhnM|184|5|
+Happy Holiday|Andy Williams|oZ5cmrz-mrU|158|10|
+My Favorite Things|Tony Bennett|LOuGAlmDTlM|208|15|
+Christmas Time Is Here|Vince Guaraldi Trio|4PzetPqepXA|166|15|
+Wrapped in Red|Kelly Clarkson|7IFfZRVRbqM|217|20|
+Believe|Josh Groban|2xttF0lM_Wk|243|20|`;
 const parse=(s,l)=>s.split('\n').map(r=>{const [t,a,v,d,s,top]=r.split('|');v.split(',');return{id:v.split(',')[0],v:v.split(','),t,a,l,d:+d,s:+s,top:!!top}});
 const BASE=[...parse(ES,'es'),...parse(EN,'en')];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
