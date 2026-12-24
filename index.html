@@ -426,7 +426,7 @@ function render2(){
   const v=view(),s=cur?song(cur):null;$('ball').style.setProperty('--p',v.p);$('ball').classList.toggle('spin',v.on);$('cnt').textContent=v.c;$('cntl').textContent=v.l;
   $('nt').textContent=s?s.t:S.i?`Partida en marcha: ${S.i} de ${S.order.length}`:'Todo listo para empezar';
   $('na').textContent=msg||(s?`${s.a} · canción ${S.i} de ${S.order.length}${S.rev?' · título a la vista':' · el público aún no ve el título'}`:`${S.order.length} canciones en el bombo, de ${all().length} disponibles. Este panel es para quien presenta: el vídeo enseña el título.`);
-  if(window.directo)directo({i:S.i,n:S.order.length,on:v.on,fin:!!cur&&ended,hay:!!cur,el:+el.toFixed(1),frag:S.frag,tit:S.cfg.title,t:s&&S.rev?s.t:'',a:s&&S.rev?s.a:''});
+  if(window.directo)directo({i:S.i,n:S.order.length,on:v.on,fin:!!cur&&ended,hay:!!cur,el:+el.toFixed(1),frag:S.frag,tit:S.cfg.title,t:s&&S.rev?s.t:'',a:s&&S.rev?s.a:'',id:S.order[S.i-1],x:S.i?song(S.order[S.i-1]).t:''});
   $('pause').disabled=LOCAL||!cur||ended;$('pause').textContent=playing?'Pausar':'Seguir';$('again').disabled=!S.i;$('rev').disabled=!cur||S.rev;$('next').disabled=S.i>=S.order.length;
   if(screenW){const prev=S.order.slice(0,S.rev?S.i:Math.max(0,S.i-1)).slice(-6,S.rev?-1:undefined).reverse().map(id=>song(id).t);
     const d=S.i?{...v,t:S.rev?song(S.order[S.i-1]).t:`Canción ${S.i}`,a:S.rev?song(S.order[S.i-1]).a:'¿La tienes en tu cartón?',h:prev.length?'Antes: '+prev.join(' · '):''}:{...v,t:S.cfg.title,a:'Preparad los cartones',h:''};
@@ -484,4 +484,4 @@ if(!S.cards.length)generate();
 fill();render();show('play');loadApi();
 }
 }
-</script><script src="directo.js?v=1"></script></body></html>
+</script><script src="directo.js?v=2"></script></body></html>
