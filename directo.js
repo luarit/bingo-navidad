@@ -1,0 +1,83 @@
+// Partida en directo: el administrador emite el estado y los jugadores lo ven en su móvil con un código.
+// Nunca se envía el vídeo. El título solo viaja si el administrador lo permite y cuando ya está desvelado.
+(()=>{
+const $=i=>document.getElementById(i);
+const SERV=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],RAIZ='luarit-bingo-navidad/1/';
+const LET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',azar=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>LET[x%32]).join('');
+const limpia=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+let lib;
+const mqttLib=()=>lib=lib||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.integrity='sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W';s.crossOrigin='anonymous';s.onload=()=>ok(window.mqtt);s.onerror=()=>{lib=null;no()};document.head.append(s)});
+// Se conecta a dos servidores gratuitos a la vez: si uno falla, sigue el otro.
+async function red(tema,recibe,estado){
+  const m=await mqttLib(),cs=SERV.map(u=>{const c=m.connect(u,{clientId:'bn-'+azar(12),keepalive:30,reconnectPeriod:3000,connectTimeout:10000});
+    c.on('connect',()=>{c.subscribe(tema);estado()});c.on('close',estado);c.on('error',()=>{});
+    c.on('message',(t,b)=>{try{recibe(JSON.parse(b.toString()))}catch(e){}});return c});
+  return{envia:(t,o)=>cs.forEach(c=>c.connected&&c.publish(t,JSON.stringify(o))),vivo:()=>cs.some(c=>c.connected),fin:()=>cs.forEach(c=>c.end())};
+}
+const q=new URLSearchParams(location.search);
+q.has('j')?jugador(limpia(q.get('j'))):location.hash==='#pantalla'||admin();
+
+function admin(){
+  const K='bingo-directo';let D={cod:'',ver:false},r=null,abriendo=false,fallo=false,ult=null,env=0,clave='',gente={};
+  try{D={...D,...JSON.parse(localStorage.getItem(K))}}catch(e){}
+  const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+  const caja=document.createElement('div');caja.className='paper';caja.style.marginTop='32px';
+  document.querySelector('#play .two').before(caja);
+  const p=document.createElement('p');p.style.marginBottom='18px';p.innerHTML='¿Te han dado un código? <a href="?j" style="color:inherit;font-weight:600">Entra como jugador</a>';$('play').prepend(p);
+  const enlace=()=>location.origin+location.pathname+'?j='+D.cod;
+  const emite=()=>{if(!r||!ult)return;env=Date.now();r.envia(RAIZ+D.cod,{...ult,t:D.ver?ult.t:'',a:D.ver?ult.a:'',q:env})};
+  window.directo=o=>{ult=o;if(!r)return;const c=[o.i,o.n,o.on,o.fin,o.hay,o.frag,D.ver&&o.t,o.tit].join('|');if(c!==clave||Date.now()-env>3000){clave=c;emite()}};
+  async function abre(){
+    if(r||abriendo)return;abriendo=true;fallo=false;if(!D.cod){D.cod=azar(5);guarda()}pinta();gente={};
+    try{r=await red(RAIZ+D.cod+'/j',o=>{if(typeof o.id==='string'){const nuevo=!gente[o.id];gente[o.id]=Date.now();if(nuevo&&Object.keys(gente).length<500)emite();cuenta()}},()=>{emite();cuenta()})}catch(e){fallo=true}
+    abriendo=false;pinta();
+  }
+  function cuenta(){
+    const e=$('d-n');if(!e)return;for(const k in gente)if(Date.now()-gente[k]>25000)delete gente[k];const n=Object.keys(gente).length;
+    e.textContent=!r||!r.vivo()?'Conectando…':n?`${n} ${n===1?'jugador conectado':'jugadores conectados'}`:'Todavía no ha entrado nadie';
+  }
+  function pinta(){
+    if(!D.cod||fallo){caja.innerHTML=`<div class="row"><div style="flex:1 1 260px"><h3>Jugadores en sus móviles</h3><p class="small">${fallo?'No se ha podido conectar. Comprueba internet y vuelve a intentarlo.':'Crea un código para que sigan la partida desde su móvil, sin ver el nombre de la canción.'}</p></div><button class="gold" id="d-on">Invitar jugadores</button></div>`;$('d-on').onclick=abre;return}
+    caja.innerHTML=`<div class="row" style="align-items:flex-start;gap:18px 32px"><div><h3>Código de la partida</h3><div id="d-c" style="font:400 clamp(40px,7vw,60px)/1.2 var(--t);color:var(--red);letter-spacing:.08em">${D.cod}</div><p class="small" id="d-n" aria-live="polite"></p></div><div style="flex:1 1 280px;display:grid;gap:12px"><p class="small" style="overflow-wrap:anywhere">Enlace para los jugadores: <b id="d-l">${enlace()}</b></p><div class="row"><button class="gold" id="d-s">Compartir enlace y código</button><button id="d-off">Cerrar partida</button></div><label class="row small" style="flex-wrap:nowrap"><input type="checkbox" id="d-v" ${D.ver?'checked':''}> Enseñar el título a los jugadores cuando acabe cada canción</label><p class="small">La música suena solo en este dispositivo. Déjalo encendido y con esta página abierta.</p></div></div>`;
+    $('d-v').onchange=e=>{D.ver=e.target.checked;guarda();emite()};
+    $('d-off').onclick=()=>{if(!confirm('¿Cerrar la partida para los jugadores? El código dejará de valer.'))return;if(r){r.envia(RAIZ+D.cod,{cerrada:true,q:Date.now()});const x=r;r=null;setTimeout(x.fin,800)}D.cod='';guarda();pinta()};
+    $('d-s').onclick=async e=>{const b=e.currentTarget,t=`Bingo musical de Navidad\nEntra aquí: ${enlace()}\nCódigo: ${D.cod}`;
+      if(navigator.share){try{await navigator.share({text:t})}catch(x){}return}
+      try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(x){prompt('Copia el enlace:',enlace())}setTimeout(()=>{b.textContent='Compartir enlace y código'},2000)};
+    cuenta();
+  }
+  setInterval(cuenta,5000);pinta();if(D.cod)abre();
+}
+
+function jugador(cod){
+  $('top').hidden=true;document.querySelector('main').hidden=true;$('proj').hidden=false;document.title='Bingo musical: jugador';
+  const pon=(t,a,h)=>{$('pt').textContent=t;$('pa').textContent=a;$('ph').textContent=h},bola=(c,l,p,on)=>{$('pc').textContent=c;$('pl').textContent=l;$('pb').style.setProperty('--p',p);$('pb').classList.toggle('spin',on)};
+  if(innerWidth<=820){$('pb').style.width='min(70vw,42vh)';$('pl').style.fontSize='14px'}
+  bola('♪','',0,false);
+  if(cod.length<5){
+    pon('Entra en la partida','Escribe el código que te ha dado el administrador.','');
+    const f=document.createElement('form');f.className='row';f.style.marginTop='20px';f.innerHTML='<input type="text" id="j-c" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de la partida" placeholder="Código" style="max-width:190px;font-size:24px;text-transform:uppercase;letter-spacing:.1em"><button class="gold main">Entrar</button>';
+    $('pa').after(f);f.onsubmit=e=>{e.preventDefault();const c=limpia($('j-c').value);if(c.length<5)$('ph').textContent='El código tiene 5 letras o números.';else location.search='?j='+c};return;
+  }
+  const sal=document.createElement('p');sal.className='small';sal.style.marginTop='18px';sal.innerHTML='<a href="?j" style="color:inherit">Usar otro código</a>';$('ph').after(sal);
+  const id=azar(10),ini=Date.now();let st=null,rec=0,r=null,mal=false;
+  const hola=()=>r&&r.envia(RAIZ+cod+'/j',{id});
+  red(RAIZ+cod,o=>{if(!(o.q>(st?st.q:0)))return;st=o;rec=Date.now();ve()},()=>setTimeout(hola,300)).then(x=>{r=x;hola()},()=>{mal=true;ve()});
+  setInterval(hola,8000);
+  function ve(){
+    const pie='Código '+cod;
+    if(mal){bola('♪','',0,false);return pon('No hay conexión','Comprueba internet y recarga la página.',pie)}
+    if(!st){bola('♪','',0,false);if(r&&!r.vivo()&&Date.now()-ini>12000)return pon('No hay conexión','Comprueba internet. Seguiré intentándolo.',pie);return Date.now()-ini>15000?pon('No encuentro la partida','Revisa el código o pide al administrador que abra la página del bingo.',pie):pon('Buscando la partida…','',pie)}
+    if(st.cerrada){bola('♪','',0,false);return pon('La partida ha terminado','¡Feliz Navidad!',pie)}
+    if(Date.now()-rec>15000){bola('♪','',0,false);return pon('Esperando al administrador','Se ha perdido la conexión. La partida seguirá sola cuando vuelva.',pie)}
+    const n=+st.i||0,tot=+st.n||0,fr=+st.frag||45,el=Math.min(fr,Math.max(0,(+st.el||0)+(st.on?(Date.now()-rec)/1000:0))),de=pie+` · han salido ${n} de ${tot}`;
+    if(!n){bola('♪','',0,false);return pon(String(st.tit||'Bingo musical de Navidad'),'Prepara tu cartón. La partida empieza enseguida.',pie)}
+    if(st.fin||!st.hay){bola(st.fin?'✓':'♪','',st.fin?100:0,false);return st.t?pon(String(st.t),String(st.a||''),de):pon('Canción '+n,'Atentos a la siguiente.',de)}
+    bola(Math.max(0,Math.ceil(fr-el)),'segundos',el/fr*100,!!st.on);
+    pon(st.t?String(st.t):'Canción '+n,st.t?String(st.a||''):st.on?'¿La tienes en tu cartón?':'En pausa',de);
+  }
+  setInterval(ve,250);ve();
+  const luz=()=>{if(document.visibilityState==='visible'){hola();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}};
+  document.addEventListener('visibilitychange',luz);document.addEventListener('click',luz);luz();
+}
+})();
