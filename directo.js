@@ -7,11 +7,21 @@ const LET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',azar=n=>[...crypto.getRandomValues(
 const limpia=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 let lib;
 const mqttLib=()=>lib=lib||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';s.integrity='sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W';s.crossOrigin='anonymous';s.onload=()=>ok(window.mqtt);s.onerror=()=>{lib=null;no()};document.head.append(s)});
-// Se conecta a dos servidores gratuitos a la vez: si uno falla, sigue el otro.
+// Tercera vía por el puerto normal de las webs, para redes que bloquean los otros.
+function itty(tema,recibe,estado){
+  let w,fin=false,oculto=0;const canal='wss://itty.ws/c/'+tema.replace(/\/j$/,'').replace(/\//g,'-');
+  const c={connected:false,publish:(t,s)=>w.send(JSON.stringify({k:t,s})),end:()=>{fin=true;w.close()}};
+  const abre=()=>{w=new WebSocket(canal);w.onopen=()=>{c.connected=true;estado()};
+    w.onclose=()=>{c.connected=false;estado();if(!fin)setTimeout(abre,2000)};
+    w.onmessage=e=>{try{const m=JSON.parse(e.data).message;if(m&&m.k===tema)recibe(JSON.parse(m.s))}catch(x){}}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)oculto=Date.now();else if(!fin&&oculto&&Date.now()-oculto>15000)w.close()});
+  abre();return c;
+}
+// Se conecta a tres servidores gratuitos a la vez: si uno falla, siguen los otros.
 async function red(tema,recibe,estado){
-  const m=await mqttLib(),cs=SERV.map(u=>{const c=m.connect(u,{clientId:'bn-'+azar(12),keepalive:30,reconnectPeriod:3000,connectTimeout:10000});
+  const cs=[itty(tema,recibe,estado)];mqttLib().then(m=>SERV.forEach(u=>{const c=m.connect(u,{clientId:'bn-'+azar(12),keepalive:30,reconnectPeriod:3000,connectTimeout:10000});
     c.on('connect',()=>{c.subscribe(tema);estado()});c.on('close',estado);c.on('error',()=>{});
-    c.on('message',(t,b)=>{try{recibe(JSON.parse(b.toString()))}catch(e){}});return c});
+    c.on('message',(t,b)=>{try{recibe(JSON.parse(b.toString()))}catch(e){}});cs.push(c)}),()=>{});
   return{envia:(t,o)=>cs.forEach(c=>c.connected&&c.publish(t,JSON.stringify(o))),vivo:()=>cs.some(c=>c.connected),fin:()=>cs.forEach(c=>c.end())};
 }
 const q=new URLSearchParams(location.search);
