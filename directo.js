@@ -25,7 +25,17 @@ async function red(tema,recibe,estado){
   return{envia:(t,o)=>cs.forEach(c=>c.connected&&c.publish(t,JSON.stringify(o))),vivo:()=>cs.some(c=>c.connected),fin:()=>cs.forEach(c=>c.end())};
 }
 const q=new URLSearchParams(location.search);
-q.has('j')?jugador(limpia(q.get('j'))):location.hash==='#pantalla'||admin();
+// QR con el enlace de la partida. Si no carga el generador, queda el código.
+let qrs;const qrLib=()=>qrs=qrs||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';s.crossOrigin='anonymous';s.onload=()=>ok(window.qrcode);s.onerror=()=>{qrs=null;no()};document.head.append(s)});
+const ponQR=(e,cod)=>qrLib().then(f=>{const c=f(0,'M');c.addData(location.origin+location.pathname+'?j='+cod);c.make();e.innerHTML=c.createSvgTag({cellSize:4,margin:16,scalable:true});const g=e.firstChild;g.style.cssText='display:block;width:100%;height:auto;border-radius:10px';g.setAttribute('role','img');g.setAttribute('aria-label','Código QR para entrar en la partida '+cod);e.hidden=false},()=>{});
+q.has('j')?jugador(limpia(q.get('j'))):location.hash==='#pantalla'?pantalla():admin();
+
+// En la pantalla para proyectar, el QR y el código acompañan toda la partida.
+function pantalla(){
+  let ya='';const d=document.createElement('div');d.hidden=true;d.style.cssText='margin-top:4vh;display:flex;gap:20px;align-items:center;font-size:clamp(16px,1.5vw,26px)';d.innerHTML='<div style="width:clamp(130px,24vh,280px);flex:none"></div><p>Escanea para jugar<br>Código <b></b></p>';$('ph').after(d);
+  const mira=()=>{let c='';try{c=JSON.parse(localStorage.getItem('bingo-directo')).cod||''}catch(e){}if(c===ya)return;ya=c;d.hidden=!c;if(c){d.querySelector('b').textContent=c;ponQR(d.firstChild,c)}};
+  mira();setInterval(mira,2000);
+}
 
 function admin(){
   const K='bingo-directo';let D={cod:'',ver:false,pis:true},r=null,abriendo=false,fallo=false,ult=null,env=0,clave='',gente={};
@@ -51,6 +61,8 @@ function admin(){
   function pinta(){
     if(!D.cod||fallo){caja.innerHTML=`<div class="row"><div style="flex:1 1 260px"><h3>Jugadores en sus móviles</h3><p class="small">${fallo?'No se ha podido conectar. Comprueba internet y vuelve a intentarlo.':'Crea un código para que sigan la partida desde su móvil, sin ver el nombre de la canción.'}</p></div><button class="gold" id="d-on">Invitar jugadores</button></div>`;$('d-on').onclick=abre;return}
     caja.innerHTML=`<div class="row" style="align-items:flex-start;gap:18px 32px"><div><h3>Código de la partida</h3><div id="d-c" style="font:400 clamp(40px,7vw,60px)/1.2 var(--t);color:var(--red);letter-spacing:.08em">${D.cod}</div><p class="small" id="d-n" aria-live="polite"></p></div><div style="flex:1 1 280px;display:grid;gap:12px"><p class="small" style="overflow-wrap:anywhere">Enlace para los jugadores: <b id="d-l">${enlace()}</b></p><div class="row"><button class="gold" id="d-s">Compartir enlace y código</button><button id="d-off">Cerrar partida</button></div><label class="row small" style="flex-wrap:nowrap"><input type="checkbox" id="d-p" ${D.pis?'checked':''}> Dar una pista difícil de cada canción</label><p class="small" id="d-h"></p><label class="row small" style="flex-wrap:nowrap"><input type="checkbox" id="d-v" ${D.ver?'checked':''}> Enseñar el título a los jugadores cuando acabe cada canción</label><p class="small">La música suena solo en este dispositivo. Déjalo encendido y con esta página abierta.</p></div></div>`;
+    const bq=document.createElement('button');bq.hidden=true;bq.title='Ver el QR en grande';bq.style.cssText='width:170px;padding:0;background:#fff;border-radius:10px;margin-top:10px';$('d-n').after(bq);ponQR(bq,D.cod);
+    bq.onclick=()=>{const g=document.createElement('dialog');g.style.cssText='border:0;border-radius:20px;padding:20px;width:min(92vw,72vh,560px);max-height:96vh;text-align:center;color:var(--ink)';g.innerHTML=`<h2>Escanea para jugar</h2><div></div><p style="font-size:22px;margin-bottom:14px">Código <b>${D.cod}</b></p><button class="gold">Cerrar</button>`;document.body.append(g);ponQR(g.querySelector('div'),D.cod);g.querySelector('button').onclick=()=>g.close();g.onclose=()=>g.remove();g.showModal()};
     $('d-p').onchange=e=>{D.pis=e.target.checked;guarda();emite()};
     $('d-v').onchange=e=>{D.ver=e.target.checked;guarda();emite()};
     $('d-off').onclick=()=>{if(!confirm('¿Cerrar la partida para los jugadores? El código dejará de valer.'))return;if(r){r.envia(RAIZ+D.cod,{cerrada:true,q:Date.now()});const x=r;r=null;setTimeout(x.fin,800)}D.cod='';guarda();pinta()};
